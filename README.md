@@ -140,11 +140,16 @@ ARTEX_RUNNER_TOKEN=a1b2c3d4e5f6...64-caracteres-hex...
 
 As imagens `artex-worker` e `artex-egress-proxy` são serviços `build-only`: o runner cria uma instância por tarefa pelo socket do Docker, e um simples `docker compose up -d --build` não compila essas imagens (fazendo a primeira tarefa falhar com `No such image: artex-egress-proxy:local`).
 
-Acesse **http://localhost:8787**. Na primeira visita, `/setup` solicita o token único de configuração exibido na inicialização:
+Acesse **http://localhost:8787**. Na primeira visita, a tela `/setup` solicita o **Token de configuração (`Setup token`)** gerado automaticamente pelo servidor na inicialização *(atenção: **não** é o `ARTEX_RUNNER_TOKEN` do `.env`)*:
 
-```bash
-docker compose logs artex | grep "Setup token"
-```
+- **Linux / macOS:**
+  ```bash
+  docker compose logs artex | grep "Setup token"
+  ```
+- **Windows PowerShell (com overlay Desktop):**
+  ```powershell
+  docker compose -f docker-compose.yml -f docker-compose.desktop.yml logs artex | Select-String "Setup token"
+  ```
 
 > **No Docker Desktop para Windows ou macOS**, adicione o arquivo `docker-compose.desktop.yml` para que o isolamento dos agentes funcione corretamente: execute os dois comandos de `build` acima e suba com:
 > `docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d`.
