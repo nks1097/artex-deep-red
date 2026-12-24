@@ -83,7 +83,7 @@ O stack padrão em Docker Compose (`ARTEX_SANDBOX=required`) separa responsabili
 - **Reconhecimento e Fuzzing Web:**
   - `nuclei` (`v3.11.1`) + templates em `/opt/nuclei-templates` (`v10.5.1`)
   - `httpx` (`v1.12.0`), `subfinder` (`v2.17.0`), `katana` (`v1.8.0`)
-  - `ffuf` (`v2.3.0`), `dalfox` (`v3.2.4`), `sqlmap` (`1.9.9`)
+  - `ffuf` (`v2.3.0`), `gobuster`, `wafw00f`, `dalfox` (`v3.2.4`), `sqlmap` (`1.9.9`)
   - `bbot` (`3.1.0`, com módulos como `wafw00f`, `paramminer_getparams`, `lightfuzz`, `sslcert`, `gowitness`, `retirejs`)
   - Wordlists em `/opt/wordlists/` (`common.txt`, `api.txt`, `subdomains.txt`, `params.txt`, além do script auxiliar `wordlists/fetch-seclists.sh`)
 - **Automação de Browser:**
@@ -91,8 +91,8 @@ O stack padrão em Docker Compose (`ARTEX_SANDBOX=required`) separa responsabili
 - **Rede, Infraestrutura, Credenciais e Análise:**
   - `nmap`, `arp-scan`, `arping`, `fping`, `netdiscover`, `iproute2`, `net-tools`, `dnsutils`, `iputils-ping`, `whois`, `netcat-openbsd`, `inetutils-telnet`, `nfs-common`, `rpcbind`
   - `openssh-client`, `ssh-audit`, `sshpass`, `hydra`, `ncrack`, `john`, `hashcat`
-  - `python3-impacket`, `python3-paramiko`, `python3-scapy`
-  - `sqlite3`, `ripgrep`, `jq`, `curl`, `wget`, `git`, `vim`, `xxd`, `unzip`, `xz-utils`
+  - `python3-impacket`, `python3-ldap3`, `python3-paramiko`, `python3-scapy`, `python3-jwt`, `python3-cryptography`, `python3-aiohttp`
+  - `binutils` (`readelf`, `objdump`, `strings`), `file`, `sqlite3`, `ripgrep`, `jq`, `curl`, `wget`, `git`, `vim`, `xxd`, `unzip`, `xz-utils`
   - Bibliotecas Python: `requests`, `beautifulsoup4`, `lxml`, `urllib3`, `pyyaml`, `jinja2`, `colorama`, `tqdm`
 
 ### 3.2. Worker Isolado (`Dockerfile.worker`)

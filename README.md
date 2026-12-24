@@ -12,7 +12,7 @@ Baseado no projeto upstream [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) (lic
 [![CI](https://github.com/nks1097/artex-deep-red/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nks1097/artex-deep-red/actions/workflows/ci.yml)
 [![Go](https://img.shields.io/github/go-mod/go-version/nks1097/artex-deep-red?color=dc2626)](go.mod)
 
-[Início rápido](#início-rápido) · [Comparativo Deep Red](#artex-original-vs-artex-deep-red) · [Catálogo de Ferramentas](docs/FERRAMENTAS.md) · [Capturas de tela](#capturas-de-tela) · [Como funciona](#como-funciona) · [Instalação](#instalação) · [Configuração](#configuração) · [Segurança](#segurança)
+[Início rápido](#início-rápido) · [Comparativo Deep Red](#artex-original-vs-artex-deep-red) · [Ferramentas de Pentest](#ferramentas-de-pentest-do-artex-deep-red) · [Catálogo Detalhado](docs/FERRAMENTAS.md) · [Capturas de tela](#capturas-de-tela) · [Como funciona](#como-funciona) · [Instalação](#instalação) · [Configuração](#configuração) · [Segurança](#segurança)
 
 [![Entrar no Discord](https://img.shields.io/badge/JOIN%20US%20ON-DISCORD-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/VKyvMTcgXh) [![Seguir no X](web/public/x-badge-big.svg)](https://x.com/racem_m3lm)
 
@@ -59,6 +59,43 @@ flowchart LR
   end
   ORIG -->|"Upgrade verificado por SHA-256 + PT-BR"| DEEP
 ```
+
+---
+
+## Ferramentas de Pentest do ARTEX DEEP RED
+
+Todas as ferramentas abaixo vêm integradas nativamente (detalhes técnicos e parâmetros em [docs/FERRAMENTAS.md](docs/FERRAMENTAS.md)):
+
+### 1. Ferramentas CLI no Sandbox Worker (`artex-worker`) e Painel (`artex`)
+
+| Categoria | Ferramentas instaladas |
+| --- | --- |
+| **CVEs & Vulnerabilidades** | `nuclei` (`v3.11.1`) + **13.899 templates** embutidos offline (`/opt/nuclei-templates`, `v10.5.1`) |
+| **Reconhecimento Web & DNS** | `httpx` (`v1.12.0`), `subfinder` (`v2.17.0`), `katana` (`v1.8.0`), `dnsx` (`v1.3.1`), `wafw00f`, `whois`, `dig` (`dnsutils`), `bbot` (`3.1.0`, imagem principal), Playwright + Chromium (`@playwright/mcp`, `@playwright/cli`, imagem principal) |
+| **Fuzzing, Rotas e Parâmetros** | `ffuf` (`v2.3.0`), `feroxbuster` (`v2.14.0`), `gobuster` (`3.5`), `arjun` (`2.2.7`), wordlists em `/opt/wordlists/` (`common.txt`, `api.txt`, `subdomains.txt`, `params.txt`, expansível via `wordlists/fetch-seclists.sh`) |
+| **Injeção, XSS e JWT** | `sqlmap` (`1.9.9`), `dalfox` (`v3.2.4`), `jwt_tool` (commit `3bc7407`), `python3-jwt`, `python3-cryptography` |
+| **Segredos, Containers & SAST** | `gitleaks` (`v8.30.1`), `trivy` (`v0.77.0`) |
+| **Rede, Active Directory & Brute-force** | `nmap` (completo na imagem principal; `artex-nmap` TCP connect via proxy no worker), `python3-impacket`, `python3-ldap3`, `python3-paramiko`, `python3-scapy`, `hydra`, `ncrack`, `john`, `hashcat`, `ssh-audit`, `sshpass`, `arp-scan`, `arping`, `fping`, `netdiscover`, `rpcbind`, `nfs-common` *(4 últimos na imagem principal)* |
+| **Android & Engenharia Reversa** | `frida` (`17.23.2`), `frida-tools` (`14.11.0`), `adb` (`platform-tools` `37.0.3` + `artex-adb` / `artex-adb-relay` / `artex-adb-broker`), `artex-android-surface`, `binutils` (`readelf`, `objdump`, `strings`), `file`, `xxd`, sidecar **Ghidra** (`docker-compose.ghidra.yml`), sidecar **REA / JADX** (`Dockerfile.mcp-rea`) |
+| **Utilitários & Scripting** | `python3` (`aiohttp`, `bs4`, `lxml`, `requests`, `yaml`), `curl`, `wget`, `jq`, `ripgrep`, `sqlite3`, `netcat-openbsd`, `openssh-client`, `git`, `perl`, `tmux` |
+
+### 2. Ferramentas Internas dos Agentes (Runtime Go)
+
+- **Exploração HTTP, Concorrência, Injeção e OOB:** `RawHTTP`, `RaceHTTP`, `AuthMatrix` (IDOR/BOLA multi-identidade), `verify_sqli`, `verify_timing`, `batch_probe`, `oob_probe`, `WebFetch`
+- **Análise de Tráfego Proxy/HAR (`traffic/`):** `traffic_search`, `traffic_get`, `traffic_blob`, `traffic_messages`, `traffic_surface`, `traffic_signals`, `traffic_ai_surface`, `traffic_blind_diff`, `diff_identity`, `traffic_object_flow`
+- **Engenharia Reversa Ghidra:** `ghidra_status`, `ghidra_analyze`, `ghidra_job`, `ghidra_functions`, `ghidra_decompile`, `ghidra_strings`, `ghidra_attack_surface`
+- **Descoberta, Ingestão & Conhecimento:** `ingest_bbot`, `ingest_scan_output`, `ingest_android_surface`, `ingest_source_surface`, `save_task_credential`, `list_task_credentials`, `cve_lookup`, `knowledge_lookup`, `record_fact`, `record_coverage`, `expand_digest`
+- **Base SDK, Shell & Escopo:** `Read`, `Write`, `Edit`, `MultiEdit`, `LS`, `Glob`, `Grep`, `Bash`, `TodoWrite`, `shell_open`, `shell_send`, `shell_read`, `shell_close`, `shell_list`, `network_access`, `path_access`, `ask_operator`, `insert_assets`, `list_assets`, `list_untested_assets`, `list_companies`, `add_company_scope`, `add_task_scope`
+- **Grafo, Achados, Retestes & Orquestração:** `graph_overview`, `node_detail`, `list_facts`, `list_findings`, `report_finding`, `bind_finding_traffic`, `get_finding_traffic`, `update_finding_report`, `set_finding_status`, `get_finding_retest_context`, `record_finding_retest_result`, `set_goals`, `set_constraints`, `list_goals`, `prove_goal`, `goal_met`, `upsert_hypothesis`, `record_capability`, `add_intent`, `add_hint`, `steer_work`, `kill_work`, `list_tasks`, `spawn_task`, `pause_task`, `create_skill`, `create_custom_tool`, `create_mcp` (entre outras ferramentas de trace e gerenciamento descritas em [docs/FERRAMENTAS.md](docs/FERRAMENTAS.md))
+
+### 3. Servidor MCP (`artex-mcp-server` — 10 tools)
+
+- **Leitura:** `artex_health`, `artex_list_tasks`, `artex_get_task`, `artex_list_findings`, `artex_get_task_coverage`, `artex_get_task_frontier`, `artex_get_task_egress`, `artex_get_task_report`
+- **Ação:** `artex_create_task`, `artex_start_finding_retest`
+
+### 4. Skills Especializadas (`skills/` — 24 playbooks)
+
+`high-critical-hunting`, `api-recon`, `api-security`, `ai-app-security`, `nuclei-scan`, `bbot-recon`, `playwright-cli`, `homoglyph`, `codeaudit`, `greybox-source`, `gsc-sast`, `patch-diff`, `third-party-code-review`, `binary-security-review`, `edr-bypass-re`, `electron-fuses`, `ghidra`, `rea`, `android-surface`, `android-device`, `ad-network-audit`, `cloud-k8s-audit`, `scopesentry`, `finding-evidence`.
 
 ---
 
