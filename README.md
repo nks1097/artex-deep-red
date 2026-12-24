@@ -142,6 +142,10 @@ As APIs de criação de tarefa e `PUT /api/tasks/{id}/llm` aceitam `llm_rotate: 
 
 ## Capturas de tela
 
+### Nova interface ARTEX DEEP RED (PT-BR · Tema #000000 + Deep Red)
+
+![Nova interface ARTEX DEEP RED](screenshots/artex-deep-red-ui.jpg)
+
 | Tarefas | Achados (*Findings*) |
 | :---: | :---: |
 | ![Tarefas](screenshots/tasks.png) | ![Achados](screenshots/findings.png) |
