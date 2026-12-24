@@ -112,6 +112,32 @@ docker compose --profile build-only build artex-worker artex-egress-proxy
 docker compose up -d            # inicia PostgreSQL, o painel e o runner
 ```
 
+### Como gerar o `ARTEX_RUNNER_TOKEN`
+
+O `ARTEX_RUNNER_TOKEN` **não é obtido em nenhum site ou serviço externo**: ele é apenas uma senha aleatória (hexadecimal de 64 caracteres / 32 bytes) que **você mesmo gera localmente** para autenticar a comunicação interna entre o painel (`artex`) e o serviço executor (`artex-runner`). *(Se usar `./install.sh`, o script gera e preenche automaticamente.)*
+
+Para preencher manualmente no `.env`, gere o token com **um** dos comandos abaixo e cole o resultado depois de `ARTEX_RUNNER_TOKEN=`:
+
+- **Linux / macOS / Git Bash:**
+  ```bash
+  openssl rand -hex 32
+  ```
+- **Windows PowerShell (com Python):**
+  ```powershell
+  python -c "import secrets; print(secrets.token_hex(32))"
+  ```
+- **Windows PowerShell nativo (sem OpenSSL nem Python):**
+  ```powershell
+  $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); ($b | ForEach-Object { $_.ToString('x2') }) -join ''
+  ```
+
+Exemplo no arquivo `.env` (cole o valor gerado; **nunca** escreva `$(...)`):
+
+```dotenv
+POSTGRES_PASSWORD=sua-senha-forte-aqui
+ARTEX_RUNNER_TOKEN=a1b2c3d4e5f6...64-caracteres-hex...
+```
+
 As imagens `artex-worker` e `artex-egress-proxy` são serviços `build-only`: o runner cria uma instância por tarefa pelo socket do Docker, e um simples `docker compose up -d --build` não compila essas imagens (fazendo a primeira tarefa falhar com `No such image: artex-egress-proxy:local`).
 
 Acesse **http://localhost:8787**. Na primeira visita, `/setup` solicita o token único de configuração exibido na inicialização:
@@ -323,7 +349,7 @@ Compile localmente a partir do repositório:
 ```bash
 git clone https://github.com/nks1097/artex-deep-red.git
 cd artex-deep-red
-cp .env.example .env            # defina POSTGRES_PASSWORD e ARTEX_RUNNER_TOKEN (openssl rand -hex 32)
+cp .env.example .env            # defina POSTGRES_PASSWORD e ARTEX_RUNNER_TOKEN (veja "Como gerar o ARTEX_RUNNER_TOKEN" acima)
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
 docker compose up -d
@@ -339,7 +365,7 @@ Em `.env`, coloque aspas caso a senha contenha `#`, e use `$$` para `$` literal.
 `docker-compose.ghcr.yml` executa o stack completo usando as imagens publicadas no GitHub Container Registry (`ghcr.io/nks1097/...`):
 
 ```bash
-cp .env.example .env            # defina POSTGRES_PASSWORD e ARTEX_RUNNER_TOKEN (openssl rand -hex 32)
+cp .env.example .env            # defina POSTGRES_PASSWORD e ARTEX_RUNNER_TOKEN (veja "Como gerar o ARTEX_RUNNER_TOKEN" acima)
 docker compose -f docker-compose.ghcr.yml --profile build-only pull
 docker compose -f docker-compose.ghcr.yml up -d
 # → http://localhost:8787
