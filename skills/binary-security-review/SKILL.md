@@ -22,7 +22,8 @@ This skill says what to check in a compiled program, in which order, and what co
 | `ghidra_*` tools | functions, pseudocode, strings, ranked attack surface | when the sidecar is configured (`ghidra_status`) |
 | `mcp__rea__*` tools | layout, headers, imports, disassembly, packages | when the rea server is configured, see `rea` |
 | python3, sha256sum, od | hashes and header fields | both images |
-| file, strings, readelf, objdump, checksec, radare2 | quick local triage | not shipped; verify with `command -v` |
+| file, strings, readelf, objdump | quick local triage (`binutils` + `file`) | both images (worker + panel) |
+| checksec, radare2 | extended binary triage | not shipped; verify with `command -v` |
 | gdb, strace, ltrace | dynamic analysis | not shipped; use the operator's test environment |
 
 Commands below are written for a machine that has them. If neither they nor a sidecar are present, read the header fields with python3, or report the check as not done.

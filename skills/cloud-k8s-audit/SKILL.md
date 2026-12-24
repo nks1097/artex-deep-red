@@ -19,9 +19,9 @@ This skill reviews how a cluster, its workloads and the cloud account around the
 | Tool | Use | Where it exists |
 |---|---|---|
 | curl, jq | Kubernetes API and exported JSON | both images |
-| python3 with PyYAML | manifests in YAML | panel image only; in the worker, ask for JSON |
-| nuclei | known exposures of control plane services, see `nuclei-scan` | panel image only |
-| kubectl, cloud CLIs, trivy, kube-bench | the same checks with less typing | not shipped; verify with `command -v` |
+| python3 with PyYAML | manifests in YAML | both images (`python3-yaml`) |
+| nuclei, trivy | known exposures of control plane services, container/IaC/secret scans, see `nuclei-scan` | both images (`trivy` in worker, `nuclei` + templates in both) |
+| kubectl, cloud CLIs, kube-bench | the same checks with less typing | not shipped; verify with `command -v` |
 
 Without `kubectl`, the API answers the same questions. Keep the token in a file, never on the command line. A review request is a POST but stores nothing in the cluster:
 

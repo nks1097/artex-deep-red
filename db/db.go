@@ -860,6 +860,7 @@ var builtinSkillVisibility = map[string][]string{
 	"cloud-k8s-audit":         {"pentest", "worker"},
 	"ghidra":                  {"pentest", "worker"},
 	"gsc-sast":                {"pentest", "worker"},
+	"high-critical-hunting":   {"pentest", "worker", "planner"},
 	"nuclei-scan":             {"pentest", "worker"},
 	"patch-diff":              {"pentest", "worker"},
 	"rea":                     {"pentest", "worker"},

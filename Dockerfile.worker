@@ -49,6 +49,106 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldfl
  && CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/adb ./cmd/artex-adb \
  && CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/artex-android-surface ./cmd/artex-android-surface
 
+# -------------------------------------------------------- worker-tools -------
+# Pinned, SHA-256 verified offensive-security binaries, templates and scripts
+# mirrored into the sandboxed worker so ARTEX_SANDBOX=required has full parity
+# for High/Critical vulnerability discovery.
+FROM --platform=$BUILDPLATFORM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS worker-tools
+ARG TARGETARCH
+ARG NUCLEI_VERSION=v3.11.1
+ARG NUCLEI_SHA256_AMD64=ea63d4ae232808cd7c6bc00d0142428e231fab59dae01042246097d195835ab6
+ARG NUCLEI_SHA256_ARM64=8044e3d9768ba0a744b2872c1a87e813006f013da97ca9f50f7661a4203bec07
+ARG HTTPX_VERSION=v1.12.0
+ARG HTTPX_SHA256_AMD64=9d8439e8b6c9aa7d1e2314817a392e00d5178da3af5652f7475f88868f418f76
+ARG HTTPX_SHA256_ARM64=fd7b123c1dfbc3d69f19f524e4eebcd6ec06b9a6cbd56813c76f11645197331e
+ARG SUBFINDER_VERSION=v2.17.0
+ARG SUBFINDER_SHA256_AMD64=a39c3e5c7a26ef3c430915c4d6cbf7716a00f26769a75e9405aba796142eba37
+ARG SUBFINDER_SHA256_ARM64=24913d49dddc1d3a5e99a4a7580da5be980959b9415b96f52c4f7f4124392190
+ARG KATANA_VERSION=v1.8.0
+ARG KATANA_SHA256_AMD64=cb027ae99d0757061b70c07a15c7a80f62c5a535ab52c4a329f80c4b0a7309d2
+ARG KATANA_SHA256_ARM64=80e269210727a855511ffac8dfb01297b2344742acec71a35e8ba4a67a90f0f2
+ARG DALFOX_VERSION=v3.2.4
+ARG DALFOX_SHA256_AMD64=c11cfd2f8261973f0a2a2a1eba5a147ce77712a29acfa6343f9847fb8bb7eca2
+ARG DALFOX_SHA256_ARM64=fd56b0b7da2d06868cd73b504f41d21314629feffcd5bdc97718db1c9dd2fa70
+ARG DNSX_VERSION=v1.3.1
+ARG DNSX_SHA256_AMD64=438b964653056dd51dcfe614b1a16f8bced3cc48a1d27bc07cc6fdf2ef2a9533
+ARG DNSX_SHA256_ARM64=dd657dd1ccee5e137eca2dbad0e97dbd067555f744adb97efcda774f1b2fbde1
+ARG GITLEAKS_VERSION=v8.30.1
+ARG GITLEAKS_SHA256_AMD64=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+ARG GITLEAKS_SHA256_ARM64=e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080
+ARG TRIVY_VERSION=v0.77.0
+ARG TRIVY_SHA256_AMD64=c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+ARG TRIVY_SHA256_ARM64=fd74c0251b136a68532f1cdbe38c3a52c2da1b4f11b0b81f643babfbc36ca595
+ARG FEROXBUSTER_VERSION=v2.14.0
+ARG FEROXBUSTER_SHA256_AMD64=8eab53f2506d26d2a79a394c87e591a6469fd2e3dfc8af3b8c94e3f93f970a0c
+ARG FEROXBUSTER_SHA256_ARM64=8b3c30a2baf249963331ac1f9417e44eeadc00774b127e2452786a4f32a9a7ea
+ARG SQLMAP_VERSION=1.9.9
+ARG SQLMAP_COMMIT=cceda39208b5aad478de2c3f731df4239d9881f6
+ARG JWT_TOOL_COMMIT=3bc7407cf2222d6a821dcc19c776e5a1b1cb9a9b
+ARG NUCLEI_TEMPLATES_VERSION=v10.5.1
+ARG NUCLEI_TEMPLATES_COMMIT=79fb682760ab3d5b0e22afbb44709353cbebf023
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl git unzip \
+    && rm -rf /var/lib/apt/lists/*
+RUN set -eux; \
+    case "${TARGETARCH:-amd64}" in \
+      amd64) PD_ARCH=amd64; DALFOX_ARCH=x86_64; GITLEAKS_ARCH=x64; TRIVY_ARCH=64bit; FEROX_ARCH=x86_64; \
+             NUCLEI_SUM="$NUCLEI_SHA256_AMD64"; HTTPX_SUM="$HTTPX_SHA256_AMD64"; \
+             SUBFINDER_SUM="$SUBFINDER_SHA256_AMD64"; KATANA_SUM="$KATANA_SHA256_AMD64"; \
+             DALFOX_SUM="$DALFOX_SHA256_AMD64"; DNSX_SUM="$DNSX_SHA256_AMD64"; \
+             GITLEAKS_SUM="$GITLEAKS_SHA256_AMD64"; TRIVY_SUM="$TRIVY_SHA256_AMD64"; \
+             FEROX_SUM="$FEROXBUSTER_SHA256_AMD64" ;; \
+      arm64) PD_ARCH=arm64; DALFOX_ARCH=aarch64; GITLEAKS_ARCH=arm64; TRIVY_ARCH=ARM64; FEROX_ARCH=aarch64; \
+             NUCLEI_SUM="$NUCLEI_SHA256_ARM64"; HTTPX_SUM="$HTTPX_SHA256_ARM64"; \
+             SUBFINDER_SUM="$SUBFINDER_SHA256_ARM64"; KATANA_SUM="$KATANA_SHA256_ARM64"; \
+             DALFOX_SUM="$DALFOX_SHA256_ARM64"; DNSX_SUM="$DNSX_SHA256_ARM64"; \
+             GITLEAKS_SUM="$GITLEAKS_SHA256_ARM64"; TRIVY_SUM="$TRIVY_SHA256_ARM64"; \
+             FEROX_SUM="$FEROXBUSTER_SHA256_ARM64" ;; \
+      *) echo "unsupported architecture: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    mkdir -p /out; \
+    fetch() { base="$1"; asset="$2"; want="$3"; name="$4"; \
+      rm -rf /tmp/t; mkdir -p /tmp/t/x; \
+      curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 "$base/$asset" -o "/tmp/t/$asset"; \
+      [ -n "$want" ] || { echo "no pinned digest for $asset" >&2; exit 1; }; \
+      got="$(sha256sum "/tmp/t/$asset" | cut -d' ' -f1)"; \
+      if [ "$want" != "$got" ]; then echo "checksum mismatch for $asset: want $want got $got" >&2; exit 1; fi; \
+      case "$asset" in *.zip) unzip -q "/tmp/t/$asset" -d /tmp/t/x ;; *) tar -xzf "/tmp/t/$asset" -C /tmp/t/x ;; esac; \
+      find /tmp/t/x -type f -name "$name" -exec install -m 0755 {} /out/ \; ; \
+      [ -x "/out/$name" ] || { echo "$name not found in $asset" >&2; exit 1; }; \
+      rm -rf /tmp/t; }; \
+    gh="https://github.com"; \
+    fetch "$gh/projectdiscovery/nuclei/releases/download/$NUCLEI_VERSION" \
+      "nuclei_${NUCLEI_VERSION#v}_linux_${PD_ARCH}.zip" "$NUCLEI_SUM" nuclei; \
+    fetch "$gh/projectdiscovery/httpx/releases/download/$HTTPX_VERSION" \
+      "httpx_${HTTPX_VERSION#v}_linux_${PD_ARCH}.zip" "$HTTPX_SUM" httpx; \
+    fetch "$gh/projectdiscovery/subfinder/releases/download/$SUBFINDER_VERSION" \
+      "subfinder_${SUBFINDER_VERSION#v}_linux_${PD_ARCH}.zip" "$SUBFINDER_SUM" subfinder; \
+    fetch "$gh/projectdiscovery/katana/releases/download/$KATANA_VERSION" \
+      "katana_${KATANA_VERSION#v}_linux_${PD_ARCH}.zip" "$KATANA_SUM" katana; \
+    fetch "$gh/projectdiscovery/dnsx/releases/download/$DNSX_VERSION" \
+      "dnsx_${DNSX_VERSION#v}_linux_${PD_ARCH}.zip" "$DNSX_SUM" dnsx; \
+    fetch "$gh/hahwul/dalfox/releases/download/$DALFOX_VERSION" \
+      "dalfox-${DALFOX_VERSION}-linux-${DALFOX_ARCH}-musl.tar.gz" "$DALFOX_SUM" dalfox; \
+    fetch "$gh/gitleaks/gitleaks/releases/download/$GITLEAKS_VERSION" \
+      "gitleaks_${GITLEAKS_VERSION#v}_linux_${GITLEAKS_ARCH}.tar.gz" "$GITLEAKS_SUM" gitleaks; \
+    fetch "$gh/aquasecurity/trivy/releases/download/$TRIVY_VERSION" \
+      "trivy_${TRIVY_VERSION#v}_Linux-${TRIVY_ARCH}.tar.gz" "$TRIVY_SUM" trivy; \
+    fetch "$gh/epi052/feroxbuster/releases/download/$FEROXBUSTER_VERSION" \
+      "${FEROX_ARCH}-linux-feroxbuster.zip" "$FEROX_SUM" feroxbuster; \
+    git clone --quiet --depth 1 --branch "$SQLMAP_VERSION" https://github.com/sqlmapproject/sqlmap /opt/sqlmap; \
+    [ "$(git -C /opt/sqlmap rev-parse HEAD)" = "$SQLMAP_COMMIT" ]; \
+    rm -rf /opt/sqlmap/.git; \
+    git clone --quiet https://github.com/ticarpi/jwt_tool /opt/jwt_tool-src; \
+    git -C /opt/jwt_tool-src checkout --quiet "$JWT_TOOL_COMMIT"; \
+    [ "$(git -C /opt/jwt_tool-src rev-parse HEAD)" = "$JWT_TOOL_COMMIT" ]; \
+    rm -rf /opt/jwt_tool-src/.git; \
+    git clone --quiet --depth 1 --branch "$NUCLEI_TEMPLATES_VERSION" \
+      https://github.com/projectdiscovery/nuclei-templates /opt/nuclei-templates; \
+    [ "$(git -C /opt/nuclei-templates rev-parse HEAD)" = "$NUCLEI_TEMPLATES_COMMIT" ]; \
+    rm -rf /opt/nuclei-templates/.git; \
+    test "$(find /opt/nuclei-templates -name '*.yaml' | wc -l)" -gt 10000
+
 FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
 ARG TARGETARCH
 # Keep these version/checksum values in sync with Dockerfile.mcp-rea; the
@@ -62,8 +162,12 @@ ARG FRIDA_TOOLS_VERSION=14.11.0
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
-      bash ca-certificates curl dnsutils git iputils-ping jq netcat-openbsd \
-      nmap openssh-client perl python3 procps tmux; \
+      bash binutils ca-certificates curl dnsutils file git gobuster hashcat hydra \
+      iputils-ping john jq ncrack netcat-openbsd nmap openssh-client perl \
+      python3 python3-aiohttp python3-bs4 python3-cryptography python3-impacket \
+      python3-jwt python3-ldap3 python3-lxml python3-paramiko python3-requests \
+      python3-scapy python3-venv python3-yaml procps ripgrep sqlite3 ssh-audit \
+      sshpass tmux unzip wafw00f wget whois xxd; \
     rm -rf /var/lib/apt/lists/*; \
     groupadd -g 10001 exec; \
     useradd -u 10001 -g 10001 -d /home/exec -m -s /bin/bash exec; \
@@ -90,12 +194,18 @@ RUN set -eux; \
       > /tmp/requirements-frida.txt; \
     pip3 install --no-cache-dir --break-system-packages --no-build-isolation --require-hashes -r /tmp/requirements-frida.txt; \
     rm -f /tmp/requirements-frida.txt; \
+    python3 -m venv /opt/jwt_tool; \
+    /opt/jwt_tool/bin/pip install --no-cache-dir termcolor==2.5.0 cprint==1.2.2 pycryptodomex==3.21.0 requests==2.32.3 ratelimit==2.2.1; \
+    python3 -m venv /opt/arjun; \
+    /opt/arjun/bin/pip install --no-cache-dir arjun==2.2.7; \
+    ln -s /opt/arjun/bin/arjun /usr/local/bin/arjun; \
     apt-get purge -y --auto-remove python3-pip python3-setuptools python3-wheel; \
     rm -rf /var/lib/apt/lists/*; \
     find / -xdev -perm /6000 -type f -exec chmod a-s {} +; \
     python3 -c 'import frida, frida_tools, sys; assert frida.__version__ == sys.argv[1], frida.__version__' "${FRIDA_VERSION}"; \
     frida --version; \
-    frida-ps --version
+    frida-ps --version; \
+    arjun --help >/dev/null
 
 # artex-runner sets PYTHONPYCACHEPREFIX to this directory so Python never reads
 # a __pycache__ shipped inside /workspace. Prebuilding the system modules here
@@ -139,6 +249,22 @@ RUN chmod 0755 /usr/local/bin/artex-adb-broker
 COPY --from=wrap-build /out/artex-android-surface /usr/local/bin/artex-android-surface
 RUN chmod 0755 /usr/local/bin/artex-android-surface
 
+# Pinned, checksum-verified High/Critical vulnerability scanners & recon tools.
+COPY --from=worker-tools /out/ /usr/local/bin/
+COPY --from=worker-tools /opt/sqlmap /opt/sqlmap
+COPY --from=worker-tools /opt/nuclei-templates /opt/nuclei-templates
+COPY --from=worker-tools /opt/jwt_tool-src /opt/jwt_tool-src
+RUN set -eux; \
+    ln -sf /usr/bin/python3 /usr/local/bin/python; \
+    printf '#!/bin/sh\nexec python3 /opt/sqlmap/sqlmap.py "$@"\n' > /usr/local/bin/sqlmap; \
+    chmod 0755 /usr/local/bin/sqlmap; \
+    printf '#!/bin/sh\nexec /opt/jwt_tool/bin/python /opt/jwt_tool-src/jwt_tool.py "$@"\n' > /usr/local/bin/jwt_tool; \
+    chmod 0755 /usr/local/bin/jwt_tool; \
+    find / -xdev -perm /6000 -type f -exec chmod a-s {} +; \
+    nuclei -version >/dev/null; httpx -version; subfinder -version; katana -version; \
+    dnsx -version; dalfox --version >/dev/null; gitleaks version; trivy --version; \
+    feroxbuster --version; sqlmap --version >/dev/null; jwt_tool -h >/dev/null
+
 # Bundled ffuf binary + wordlists: the agent runs in this image, not in the panel.
 COPY --from=wrap-build /out/ffuf /usr/local/bin/ffuf
 RUN chmod 0755 /usr/local/bin/ffuf
@@ -154,6 +280,9 @@ WORKDIR /workspace
 ENV HOME=/home/exec \
     LANG=C.UTF-8 \
     TERM=xterm \
+    NUCLEI_TEMPLATES_DIR=/opt/nuclei-templates \
+    DISABLE_NUCLEI_TEMPLATES_PUBLIC_DOWNLOAD=true \
+    TRIVY_CACHE_DIR=/tmp/trivy-cache \
     WORDLISTS_DIR=/opt/wordlists \
     FFUF_WORDLISTS_DIR=/opt/wordlists
 CMD ["sleep", "infinity"]

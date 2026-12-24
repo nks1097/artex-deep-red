@@ -63,15 +63,15 @@ export default function SetupPage() {
   return (
     <div className="flex h-dvh">
       {/* Left panel */}
-      <div className="hidden flex-col items-center justify-center bg-primary p-12 text-center lg:flex lg:w-1/3">
+      <div className="hidden flex-col items-center justify-center border-r border-border bg-black p-12 text-center lg:flex lg:w-1/3">
         <div className="relative flex items-center justify-center">
-          <div className="absolute size-80 rounded-full border border-primary-foreground/10" />
-          <div className="absolute size-60 rounded-full border border-primary-foreground/15" />
-          <div className="absolute size-40 rounded-full border border-primary-foreground/20" />
+          <div className="absolute size-80 rounded-full border border-primary/15" />
+          <div className="absolute size-60 rounded-full border border-primary/25" />
+          <div className="absolute size-40 rounded-full border border-primary/35" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <picture className="contents">
             <source srcSet="/logo.webp" type="image/webp" />
-            <img src="/logo.png" alt="ARTEX" width={160} height={160} className="relative brightness-0 invert" />
+            <img src="/logo.png" alt="ARTEX DEEP RED" width={220} height={220} className="relative" />
           </picture>
         </div>
       </div>

@@ -21,7 +21,7 @@ This skill checks how a domain and the network around it are configured: what is
 | Tool | Use | Where it exists |
 |---|---|---|
 | nmap | ports, and the `smb2-security-mode` and `ldap-rootdse` scripts | full nmap in the panel image. In the task worker, `nmap` is a TCP connect scan of single hosts through the task proxy: no scripts, no ranges, no UDP |
-| impacket, ldap3 | SMB and LDAP reads from Python | panel image only, with `/usr/bin/python3` (the `python3` on the PATH does not have them). The library is there; most example scripts are not |
+| impacket, ldap3 | SMB and LDAP reads from Python | both images (`python3-impacket`, `python3-ldap3` on `/usr/bin/python3`) |
 | dig | domain controllers through SRV records | both images |
 | netexec, smbclient, ldapsearch | the same checks with less typing | not shipped; verify with `command -v` |
 

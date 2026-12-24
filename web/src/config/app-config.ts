@@ -5,11 +5,11 @@ import packageJson from "../../package.json";
 const currentYear = new Date().getFullYear();
 
 export const APP_CONFIG = {
-  name: "ARTEX",
+  name: "ARTEX DEEP RED",
   version: packageJson.version,
-  copyright: `© ${currentYear}, ARTEX.`,
+  copyright: `© ${currentYear}, ARTEX DEEP RED.`,
   meta: {
-    title: t("ARTEX — Autonomous Penetration Testing Console"),
+    title: "ARTEX DEEP RED — Console Autônomo de Pentest",
     description: t("Console for the LLM-driven autonomous penetration testing system"),
   },
 };

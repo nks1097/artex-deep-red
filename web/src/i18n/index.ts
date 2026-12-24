@@ -31,7 +31,7 @@ const DIRECTIONS: Record<Locale, Direction> = {
 
 // Used when nothing is saved and the browser language is not one of LOCALES,
 // and for the static prerender, which has no browser.
-export const DEFAULT_LOCALE: Locale = "en";
+export const DEFAULT_LOCALE: Locale = "pt-BR";
 
 export const LOCALES: { code: Locale; label: string }[] = [
   { code: "tr", label: "Türkçe" },
@@ -80,20 +80,7 @@ function detectLocale(): Locale {
     const match = LOCALES.find((l) => l.code === saved);
     if (match) return match.code;
   } catch {
-    /* storage blocked: fall through to the browser language */
-  }
-  for (const lang of window.navigator.languages ?? [window.navigator.language]) {
-    const tag = lang?.toLowerCase();
-    if (!tag) continue;
-    const base = tag.split("-")[0];
-    if (base === "zh") {
-      return /^zh-(?:hant|tw|hk|mo)(?:-|$)/.test(tag) ? "zh-TW" : "zh-CN";
-    }
-    // Prefer a full BCP 47 match, then the available locale for that language.
-    const match =
-      LOCALES.find((l) => l.code.toLowerCase() === tag) ??
-      LOCALES.find((l) => l.code.toLowerCase().split("-")[0] === base);
-    if (match) return match.code;
+    /* storage blocked: fall through to the default locale */
   }
   return DEFAULT_LOCALE;
 }
