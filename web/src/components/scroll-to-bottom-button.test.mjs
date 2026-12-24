@@ -156,7 +156,7 @@ test("ScrollToBottomButton renders only when visible", () => {
   assert.equal(renderToStaticMarkup(createElement(ScrollToBottomButton, { visible: false, onClick: noop })), "");
   const html = renderToStaticMarkup(createElement(ScrollToBottomButton, { visible: true, onClick: noop }));
   assert.match(html, /<button[^>]*type="button"/);
-  assert.match(html, /aria-label="Scroll to end"/);
+  assert.ok(html.includes('aria-label="Scroll to end"') || html.includes('aria-label="Rolar para o fim"'));
 });
 
 test("ScrollToEndArea renders a relative scrollable wrapper", () => {

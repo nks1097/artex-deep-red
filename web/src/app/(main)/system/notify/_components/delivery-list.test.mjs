@@ -3,6 +3,8 @@ import { createElement } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { t } from "@/i18n";
+
 import { DeliveryList } from "./delivery-list.tsx";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -14,6 +16,6 @@ test("delivery filters identify the channel and status independently of their se
   const filters = html.match(/<button\b[^>]*role="combobox"[^>]*>/g) ?? [];
   assert.deepEqual(
     filters.map((button) => button.match(/aria-label="([^"]+)"/)?.[1]),
-    ["Channel", "Status"],
+    [t("Channel"), t("Status")],
   );
 });

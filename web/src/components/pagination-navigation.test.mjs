@@ -28,5 +28,5 @@ test("the pagination ellipsis hides only the decorative icon", () => {
   const html = renderToStaticMarkup(createElement(PaginationEllipsis));
   assert.doesNotMatch(html, /^<span[^>]*aria-hidden="true"/);
   assert.match(html, /<svg[^>]*aria-hidden="true"/);
-  assert.match(html, />More pages<\/span>/);
+  assert.match(html, />(More pages|Mais páginas)<\/span>/);
 });

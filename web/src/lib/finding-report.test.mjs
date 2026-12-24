@@ -2,6 +2,8 @@ import { createElement } from "react";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { t } from "@/i18n";
+
 import { parseFindingEvidence } from "./finding-evidence.ts";
 import { findingReportMarkdown } from "./finding-report.ts";
 import assert from "node:assert/strict";
@@ -60,7 +62,7 @@ test("the initial evidence preview renders Markdown and treats embedded HTML as 
     fact_ids: [3, 5],
   });
   const html = renderToStaticMarkup(createElement(FindingEvidenceView, { finding: { evidence } }));
-  assert.match(html, /Recorded by planner/);
+  assert.ok(html.includes(t("Recorded by {name}", { name: "planner" })));
   assert.match(html, /<strong[^>]*>Count<\/strong>/);
   assert.match(html, /<code[^>]*>23 rows\n<\/code>/);
   assert.match(html, /&lt;mark&gt;Recorded&lt;\/mark&gt;/);
@@ -70,19 +72,24 @@ test("the initial evidence preview renders Markdown and treats embedded HTML as 
 });
 
 test("a displayed or copied HTTP excerpt keeps the finding's linked traffic context", () => {
+  const seeLinked = t("See linked traffic for original captured messages.");
+  const noLinked = t("No linked traffic");
+  const evidenceTwo = t("Traffic evidence: {count}", { count: 2 });
+  const evidenceZero = t("Traffic evidence: {count}", { count: 0 });
+
   const unbound = findingReportMarkdown({ report, traffic_count: 0 });
-  assert.match(unbound, /No linked traffic/);
-  assert.doesNotMatch(unbound, /See linked traffic/);
+  assert.ok(unbound.includes(noLinked));
+  assert.ok(!unbound.includes(seeLinked));
   assert.ok(unbound.endsWith(report));
 
   const bound = findingReportMarkdown({ report, traffic_count: 2 });
-  assert.match(bound, /Traffic evidence: 2/);
-  assert.match(bound, /See linked traffic/);
+  assert.ok(bound.includes(evidenceTwo));
+  assert.ok(bound.includes(seeLinked));
   assert.ok(bound.endsWith(report));
 
   const unknown = findingReportMarkdown({ report });
-  assert.doesNotMatch(unknown, /See linked traffic/);
-  assert.doesNotMatch(unknown, /No linked traffic|Traffic evidence: 0/);
+  assert.ok(!unknown.includes(seeLinked));
+  assert.ok(!unknown.includes(noLinked) && !unknown.includes(evidenceZero));
   assert.ok(unknown.endsWith(report));
 });
 
@@ -93,10 +100,12 @@ test("an absent or blank report stays empty even when traffic is linked", () => 
 });
 
 test("the stale-evidence notice leads copied and displayed reports without changing the author's Markdown", () => {
+  const staleNotice = t("Traffic evidence has changed; the detailed report is pending an update.");
+  const evidenceTwo = t("Traffic evidence: {count}", { count: 2 });
   const stale = findingReportMarkdown({ report, report_stale: true, traffic_count: 2 });
-  assert.match(stale, /^> Traffic evidence has changed/);
-  assert.match(stale, /Traffic evidence: 2/);
+  assert.ok(stale.startsWith(`> ${staleNotice}`));
+  assert.ok(stale.includes(evidenceTwo));
   assert.ok(stale.endsWith(report));
-  assert.doesNotMatch(findingReportMarkdown({ report }), /pending an update/);
+  assert.ok(!findingReportMarkdown({ report }).includes(staleNotice));
   assert.equal(findingReportMarkdown({ report: " ", report_stale: true }), "");
 });
