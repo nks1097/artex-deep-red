@@ -103,20 +103,21 @@ Todas as ferramentas abaixo vêm integradas nativamente (detalhes técnicos e pa
 
 ## Início rápido
 
+### Passo 1 — Clonar e configurar o `.env`
+
 ```bash
 git clone https://github.com/nks1097/artex-deep-red.git
 cd artex-deep-red
-cp .env.example .env            # defina POSTGRES_PASSWORD, ARTEX_RUNNER_TOKEN (e opcionalmente sua chave de LLM)
-docker compose build artex artex-runner
-docker compose --profile build-only build artex-worker artex-egress-proxy
-docker compose up -d            # inicia PostgreSQL, o painel e o runner
+cp .env.example .env
 ```
 
-### Como gerar o `ARTEX_RUNNER_TOKEN`
+*(No Windows PowerShell, use `Copy-Item .env.example .env`.)*
 
-O `ARTEX_RUNNER_TOKEN` **não é obtido em nenhum site ou serviço externo**: ele é apenas uma senha aleatória (hexadecimal de 64 caracteres / 32 bytes) que **você mesmo gera localmente** para autenticar a comunicação interna entre o painel (`artex`) e o serviço executor (`artex-runner`). *(Se usar `./install.sh`, o script gera e preenche automaticamente.)*
+Abra o `.env` e preencha **dois campos obrigatórios**:
+1. **`POSTGRES_PASSWORD`**: escolha qualquer senha forte para o banco local.
+2. **`ARTEX_RUNNER_TOKEN`**: é uma senha aleatória local (64 caracteres hexadecimais) gerada por **você** para autenticar o painel (`artex`) com o executor (`artex-runner`) — **não** vem de nenhum site externo e **não** é o token do `/setup`.
 
-Para preencher manualmente no `.env`, gere o token com **um** dos comandos abaixo e cole o resultado depois de `ARTEX_RUNNER_TOKEN=`:
+Gere o `ARTEX_RUNNER_TOKEN` com **um** dos comandos abaixo e cole o resultado depois de `ARTEX_RUNNER_TOKEN=` *(nunca escreva `$(...)` no `.env`)*:
 
 - **Linux / macOS / Git Bash:**
   ```bash
@@ -131,29 +132,60 @@ Para preencher manualmente no `.env`, gere o token com **um** dos comandos abaix
   $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); ($b | ForEach-Object { $_.ToString('x2') }) -join ''
   ```
 
-Exemplo no arquivo `.env` (cole o valor gerado; **nunca** escreva `$(...)`):
+### Passo 2 — Construir e subir os containers
 
-```dotenv
-POSTGRES_PASSWORD=sua-senha-forte-aqui
-ARTEX_RUNNER_TOKEN=a1b2c3d4e5f6...64-caracteres-hex...
+> **Atenção:** os dois comandos de `build` abaixo são obrigatórios antes do `up -d` (sem o `--profile build-only build`, a primeira tarefa falha por falta de `artex-worker` e `artex-egress-proxy`).
+
+```bash
+docker compose build artex artex-runner
+docker compose --profile build-only build artex-worker artex-egress-proxy
 ```
 
-As imagens `artex-worker` e `artex-egress-proxy` são serviços `build-only`: o runner cria uma instância por tarefa pelo socket do Docker, e um simples `docker compose up -d --build` não compila essas imagens (fazendo a primeira tarefa falhar com `No such image: artex-egress-proxy:local`).
+Agora inicie conforme seu sistema operacional:
 
-Acesse **http://localhost:8787**. Na primeira visita, a tela `/setup` solicita o **Token de configuração (`Setup token`)** gerado automaticamente pelo servidor na inicialização *(atenção: **não** é o `ARTEX_RUNNER_TOKEN` do `.env`)*:
-
-- **Linux / macOS:**
-  ```bash
-  docker compose logs artex | grep "Setup token"
+- **Windows / macOS (Docker Desktop — obrigatório usar `docker-compose.desktop.yml`):**
+  ```powershell
+  docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d
   ```
-- **Windows PowerShell (com overlay Desktop):**
+- **Linux nativo:**
+  ```bash
+  docker compose up -d
+  ```
+
+*(Sem o `docker-compose.desktop.yml` no Windows/macOS, o container `artex` reinicia em loop no autoteste de isolamento. Veja [Docker Desktop no Windows e macOS](#docker-desktop-no-windows-e-macos).)*
+
+### Passo 3 — Primeiro acesso (`/setup`) e onde encontrar o Token de configuração
+
+Abra **http://localhost:8787** no navegador.
+
+A tela inicial pedirá **Token de configuração** + uma nova senha de acesso (mínimo 12 caracteres):
+
+> **Não confunda os tokens:**
+> - **`ARTEX_RUNNER_TOKEN`** (do `.env`) serve **apenas** para os containers internos conversarem entre si. **Ele NÃO funciona na tela `/setup`.**
+> - **Token de configuração (`Setup token`)** é um código temporário de **32 caracteres** gerado automaticamente pelo servidor dentro dos logs do container `artex` na inicialização (e não fica salvo em disco).
+
+Pegue o **Token de configuração** por qualquer uma das opções abaixo:
+
+- **Opção mais fácil — Docker Desktop (Windows / macOS):**
+  1. Abra o **Docker Desktop** → aba **Containers**.
+  2. Expanda o grupo do projeto (`artex-deep-red`) e clique no container **`artex-1`** (`artex:local`).
+  3. Abra a aba **Logs** e procure a linha:
+     ```text
+     [auth] no admin password is set. Setup token for the /setup page: <32-caracteres>
+     ```
+  4. Copie exatamente esse código `<32-caracteres>` e cole em **Token de configuração** em `http://localhost:8787`.
+
+- **Via Windows PowerShell:**
   ```powershell
   docker compose -f docker-compose.yml -f docker-compose.desktop.yml logs artex | Select-String "Setup token"
   ```
 
-> **No Docker Desktop para Windows ou macOS**, adicione o arquivo `docker-compose.desktop.yml` para que o isolamento dos agentes funcione corretamente: execute os dois comandos de `build` acima e suba com:
-> `docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d`.
-> Sem esse overlay, o container `artex` reinicia em loop ao falhar no autoteste de isolamento. Veja [Docker Desktop no Windows e macOS](#docker-desktop-no-windows-e-macos).
+- **Via Linux / macOS:**
+  ```bash
+  docker compose logs artex | grep "Setup token"
+  ```
+
+*(Se você reiniciar o container `artex` antes de concluir o cadastro em `/setup`, o servidor gera um novo token nos logs — use sempre o mais recente.)*
 
 > Imagens multi-arquitetura (`linux/amd64`, `linux/arm64`) estão configuradas no workflow de release para publicação no GitHub Container Registry em `ghcr.io/nks1097/artex-deep-red` (e imagens auxiliares `ghcr.io/nks1097/artex-*`). Para todos os modos de instalação (script, binários, código-fonte, GHCR), veja [Instalação](#instalação).
 
